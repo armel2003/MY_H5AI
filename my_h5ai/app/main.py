@@ -9,10 +9,7 @@ app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
 
 def build_tree(path: str) -> list:
-    """
-    Fonction récursive qui retourne la structure en arbre à partir du chemin donné.
-    Chaque dossier peut contenir une liste d'enfants.
-    """
+    
     items = []
     try:
         for entry in sorted(os.listdir(path)):
@@ -29,11 +26,11 @@ def build_tree(path: str) -> list:
                     "type": "file"
                 })
     except PermissionError:
-        pass  # Ignore folders without permission
+        pass  
     return items
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    root_path = os.getcwd()  # Point de départ de l'arborescence
+    root_path = os.getcwd()  
     tree = build_tree(root_path)
     return templates.TemplateResponse("index.html", {"request": request, "tree": tree})
