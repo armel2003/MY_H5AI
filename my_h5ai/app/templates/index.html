@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Arborescence</title>
+  <style>
+    ul { list-style-type: none; padding-left: 20px; }
+    .folder { cursor: pointer; font-weight: bold; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h2>Vue Arborescente</h2>
+  <ul>
+    {% for item in tree %}
+      {% set item = item %}
+      {% include "tree_node.html" %}
+    {% endfor %}
+  </ul>
+
+  <script>
+    document.addEventListener('click', function (e) {
+      if (e.target.classList.contains('folder')) {
+        const children = e.target.nextElementSibling;
+        if (children) {
+          children.classList.toggle('hidden');
+        }
+      }
+    });
+  </script>
+</body>
+</html>
