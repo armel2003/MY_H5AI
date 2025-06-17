@@ -1,6 +1,7 @@
 import os
 from typing import List, Tuple
 
+
 def readFolder(path: str) -> Tuple[List[str], List[str]]:
     try:
         files = []

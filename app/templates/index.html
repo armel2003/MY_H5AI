@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Arborescence</title>
+  <style>
+    ul { list-style-type: none; padding-left: 20px; }
+    .folder { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>Vue Arborescente</h2>
+  <ul>
+    {# Parcourt chaque élément de l'arborescence et inclut un template récursif #}
+    {% for item in tree %}
+      {% include "tree_node.html" %}
+    {% endfor %}
+  </ul>
+</body>
+</html>
