@@ -4,28 +4,16 @@
   <title>Arborescence</title>
   <style>
     ul { list-style-type: none; padding-left: 20px; }
-    .folder { cursor: pointer; font-weight: bold; }
-    .hidden { display: none; }
+    .folder { font-weight: bold; }
   </style>
 </head>
 <body>
   <h2>Vue Arborescente</h2>
   <ul>
+    {# Parcourt chaque élément de l'arborescence et inclut un template récursif #}
     {% for item in tree %}
-      {% set item = item %}
       {% include "tree_node.html" %}
     {% endfor %}
   </ul>
-
-  <script>
-    document.addEventListener('click', function (e) {
-      if (e.target.classList.contains('folder')) {
-        const children = e.target.nextElementSibling;
-        if (children) {
-          children.classList.toggle('hidden');
-        }
-      }
-    });
-  </script>
 </body>
 </html>

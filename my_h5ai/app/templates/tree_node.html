@@ -1,13 +1,13 @@
 <li>
   {% if item.type == 'directory' %}
     <span class="folder">📁 {{ item.name }}</span>
-    <ul class="hidden">
+    <ul>
       {% for child in item.children %}
         {% set item = child %}
         {% include "tree_node.html" %}
       {% endfor %}
     </ul>
   {% else %}
-    📄 {{ item.name }}
+    <span class="file">📄 {{ item.name }}</span>
   {% endif %}
 </li>
