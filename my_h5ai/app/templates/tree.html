@@ -14,7 +14,7 @@
                 {% if item.is_dir %}
                     📁 {{ item.path }}/
                 {% else %}
-                    📄 {{ item.path }}
+                    📄 {{ item.path }} - <strong>{{ item.size }}</strong>
                 {% endif %}
             </li>
         {% endfor %}
