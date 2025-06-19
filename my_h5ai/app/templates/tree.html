@@ -1,0 +1,23 @@
+<!-- app/templates/tree.html -->
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Arborescence complète</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Arborescence depuis : {{ path or "/" }}</h1>
+    <ul>
+        {% for item in tree %}
+            <li>
+                {% if item.is_dir %}
+                    📁 {{ item.path }}/
+                {% else %}
+                    📄 {{ item.path }}
+                {% endif %}
+            </li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
