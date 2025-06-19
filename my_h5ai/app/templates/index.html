@@ -1,19 +1,25 @@
+
+
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 <head>
-  <title>Arborescence</title>
-  <style>
-    ul { list-style-type: none; padding-left: 20px; }
-    .folder { font-weight: bold; }
-  </style>
+    <meta charset="UTF-8">
+    <title>Explorateur de fichiers</title>
+    <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-  <h2>Vue Arborescente</h2>
-  <ul>
-    {# Parcourt chaque élément de l'arborescence et inclut un template récursif #}
-    {% for item in tree %}
-      {% include "tree_node.html" %}
-    {% endfor %}
-  </ul>
-</body>
-</html>
+    <h1>Contenu du dossier : {{ path or "/" }}</h1>
+    <ul>
+        {% for file in files %}
+            <li>
+                {% if file.is_dir %}
+                    📁 <a href="{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}/</a>
+                {% else %}
+                    📄 {{ file.name }}
+                {% endif %}
+            </li>
+        {% else %}
+            <li>Dossier vide.</li>
+        {% endfor %}
+    </ul>
+
