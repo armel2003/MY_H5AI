@@ -1,7 +1,25 @@
-from fastapi import FastAPI
+# app/main.py
+from fastapi import FastAPI, Request
+from fastapi.templating import Jinja2Templates
+from fastapi.staticfiles import StaticFiles
+from pathlib import Path
+
+from app.modules.filesystem import read_one_folder
 
 app = FastAPI()
 
-@app.get("/")
-def read_root():
-    return {"message": "Hello, World!"}
+BASE_PATH = Path(".")
+
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
+templates = Jinja2Templates(directory="app/templates")
+
+
+@app.get("/{path:path}")
+def browse(request: Request, path: str = ""):
+    folder_path = BASE_PATH / path
+    files = read_one_folder(folder_path)
+    return templates.TemplateResponse("index.html", {
+        "request": request,
+        "files": files,
+        "path": path
+    })
