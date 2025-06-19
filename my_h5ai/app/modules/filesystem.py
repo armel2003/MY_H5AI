@@ -35,7 +35,6 @@ def read_folder_recursive(path: str, root: str = "") -> list[dict]:
                 if entry.is_dir():
                     stack.append((entry, item_path))
         except PermissionError:
-
             continue
 
     return result
