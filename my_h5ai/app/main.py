@@ -1,11 +1,9 @@
-
-# app/main.py
 from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
 
-from app.modules.filesystem import read_one_folder
+from app.modules.filesystem import read_one_folder, read_folder_recursive
 
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
@@ -29,3 +27,12 @@ def browse(request: Request, path: str = ""):
     })
 
 
+@app.get("/tree/{path:path}")
+def browse_tree(request: Request, path: str = ""):
+    folder_path = BASE_PATH / path
+    tree = read_folder_recursive(folder_path)
+    return templates.TemplateResponse("tree.html", {
+        "request": request,
+        "tree": tree,
+        "path": path
+    })
