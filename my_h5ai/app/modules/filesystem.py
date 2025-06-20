@@ -1,6 +1,8 @@
 from pathlib import Path
 from datetime import datetime
 
+
+
 def format_size(size_bytes: int) -> str:
     """Formate la taille en Ko, Mo, etc."""
     if size_bytes < 1024:
@@ -63,3 +65,6 @@ def read_folder_recursive(path: str, root: str = "", level: int = 0) -> list[dic
             continue
 
     return result
+
+
+
