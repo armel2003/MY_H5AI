@@ -2,22 +2,27 @@ from fastapi import FastAPI, Request, Query
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from pathlib import Path
- 
+from datetime import datetime
+
 from app.modules.filesystem import read_one_folder, read_folder_recursive
- 
+
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 templates = Jinja2Templates(directory="app/templates")
- 
- 
+
 BASE_PATH = Path(".")
- 
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
-templates = Jinja2Templates(directory="app/templates")
- 
- 
+
 @app.get("/search")
-def search_file(request: Request, query: str = Query(...)):
+def search_file(request: Request, query: str = Query(default=None)):
+    if not query:
+        return templates.TemplateResponse("index.html", {
+            "request": request,
+            "files": read_one_folder("."),
+            "path": "",
+            "query": "",
+            "results": []
+        })
+
     all_files = read_folder_recursive(".")
     results = [f for f in all_files if query.lower() in f["name"].lower() and not f["is_dir"]]
     return templates.TemplateResponse("index.html", {
@@ -27,19 +32,34 @@ def search_file(request: Request, query: str = Query(...)):
         "results": results,
         "path": ""
     })
- 
- 
+
 @app.get("/{path:path}")
-def browse(request: Request, path: str = ""):
+def browse(request: Request, path: str = "", sort: str = Query("name")):
     folder_path = BASE_PATH / path
     files = read_one_folder(folder_path)
+
+    if sort == "name":
+        files.sort(key=lambda x: x["name"].lower())
+    elif sort == "size":
+        def size_to_float(s):
+            try:
+                return float(s.split()[0])
+            except:
+                return 0
+        files.sort(key=lambda x: size_to_float(x.get("size", "0")), reverse=True)
+    elif sort == "date":
+        files.sort(
+            key=lambda x: datetime.strptime(x.get("modified", "1970-01-01 00:00:00"), "%Y-%m-%d %H:%M:%S"),
+            reverse=True
+        )
+
     return templates.TemplateResponse("index.html", {
         "request": request,
         "files": files,
-        "path": path
+        "path": path,
+        "sort": sort
     })
- 
- 
+
 @app.get("/tree/{path:path}")
 def browse_tree(request: Request, path: str = ""):
     folder_path = BASE_PATH / path
