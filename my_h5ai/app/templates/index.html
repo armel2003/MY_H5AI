@@ -10,6 +10,10 @@
     </style>
 </head>
 <body>
+<div style="margin-bottom: 1em;">
+    <button onclick="window.history.back()">⬅ Retour</button>
+    <button onclick="window.history.forward()">Avancer ➡</button>
+</div>
     <h1>Contenu du dossier : {{ path or '/' }}</h1>
  
     <form method="get" action="/search">
