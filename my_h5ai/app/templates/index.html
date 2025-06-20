@@ -1,4 +1,3 @@
-<!-- app/templates/index.html -->
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,9 +11,31 @@
 </head>
 <body>
     <h1>Contenu du dossier : {{ path or '/' }}</h1>
-
+ 
+    <form method="get" action="/search">
+        <input type="text" name="query" placeholder="Rechercher un fichier" required>
+        <button type="submit">🔍</button>
+    </form>
+ 
+    {% if query is defined %}
+        <h2>Résultats de recherche pour "{{ query }}" :</h2>
+        {% if results %}
+            <ul>
+                {% for file in results %}
+                    <li class="file-item">
+                        📄 {{ file.name }}
+                        {% if file.size %} - <strong>{{ file.size }}</strong>{% endif %}
+                        {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Aucun fichier trouvé pour "{{ query }}".</p>
+        {% endif %}
+    {% endif %}
+ 
     <p><a href="/tree/{{ path }}">Voir l'arborescence complète du dossier</a></p>
-
+ 
     <ul>
         {% for file in files %}
             <li class="file-item">
@@ -32,3 +53,5 @@
     </ul>
 </body>
 </html>
+ 
+ 
