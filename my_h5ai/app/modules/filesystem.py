@@ -1,6 +1,19 @@
 from pathlib import Path
 from datetime import datetime
+from elasticsearch import Elasticsearch
 
+es = Elasticsearch("http://localhost:8000") 
+
+def search_by_name(index: str, name: str):
+    query = {
+        "query": {
+            "match": {
+                "name": name
+            }
+        }
+    }
+    response = es.search(index=index, body=query)
+    return response["hits"]["hits"]
 
 
 def format_size(size_bytes: int) -> str:
