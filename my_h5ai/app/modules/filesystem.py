@@ -68,7 +68,7 @@ def read_folder_recursive(path: str, root: str = "", level: int = 0) -> list[dic
                     "path": item_path,
                     "level": current_level,
                     "size": format_size(size),
-                    "modified": modified
+                    "modified": modified,
                 }
                 result.append(info)
 

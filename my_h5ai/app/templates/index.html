@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Explorateur de fichiers</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <!-- <link rel="stylesheet" href="/static/style.css"> -->
     <style>
         ul { list-style: none; padding-left: 0; }
         .file-item { font-family: monospace; margin: 4px 0; }
@@ -14,48 +14,56 @@
     <button onclick="window.history.back()">⬅ Retour</button>
     <button onclick="window.history.forward()">Avancer ➡</button>
 </div>
-    <h1>Contenu du dossier : {{ path or '/' }}</h1>
- 
-    <form method="get" action="/search">
-        <input type="text" name="query" placeholder="Rechercher un fichier" required>
-        <button type="submit">🔍</button>
-    </form>
- 
-    {% if query is defined %}
-        <h2>Résultats de recherche pour "{{ query }}" :</h2>
-        {% if results %}
-            <ul>
-                {% for file in results %}
-                    <li class="file-item">
-                        📄 {{ file.name }}
-                        {% if file.size %} - <strong>{{ file.size }}</strong>{% endif %}
-                        {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>Aucun fichier trouvé pour "{{ query }}".</p>
-        {% endif %}
-    {% endif %}
- 
-    <p><a href="/tree/{{ path }}">Voir l'arborescence complète du dossier</a></p>
- 
-    <ul>
-        {% for file in files %}
-            <li class="file-item">
-                {% if file.is_dir %}
-                    📁 <a href="/{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}/</a>
-                {% else %}
+
+<h1>Contenu du dossier : {{ path or '/' }}</h1>
+
+<form method="get" action="/search">
+    <input type="text" name="query" placeholder="Rechercher un fichier" required>
+    <button type="submit">🔍</button>
+</form>
+
+<!-- Menu de tri -->
+<form method="get" action="">
+    <label for="sort">Trier par :</label>
+    <select name="sort" id="sort" onchange="this.form.submit()">
+        <option value="name" {% if sort == 'name' %}selected{% endif %}>Nom</option>
+        <option value="size" {% if sort == 'size' %}selected{% endif %}>Taille</option>
+        <option value="date" {% if sort == 'date' %}selected{% endif %}>Date de modification</option>
+    </select>
+</form>
+
+{% if query is defined and query %}
+    <h2>Résultats de recherche pour "{{ query }}" :</h2>
+    {% if results %}
+        <ul>
+            {% for file in results %}
+                <li class="file-item">
                     📄 {{ file.name }}
                     {% if file.size %} - <strong>{{ file.size }}</strong>{% endif %}
                     {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
-                {% endif %}
-            </li>
-        {% else %}
-            <li>Dossier vide.</li>
-        {% endfor %}
-    </ul>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Aucun fichier trouvé pour "{{ query }}".</p>
+    {% endif %}
+{% endif %}
+
+
+<ul>
+    {% for file in files %}
+        <li class="file-item">
+            {% if file.is_dir %}
+                📁 <a href="/{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}/</a>
+            {% else %}
+                📄 {{ file.name }}
+                {% if file.size %} - <strong>{{ file.size }}</strong>{% endif %}
+                {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
+            {% endif %}
+        </li>
+    {% else %}
+        <li>Dossier vide.</li>
+    {% endfor %}
+</ul>
 </body>
 </html>
- 
- 
