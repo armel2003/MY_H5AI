@@ -33,6 +33,29 @@ def search_file(request: Request, query: str = Query(default=None)):
         "path": ""
     })
 
+@app.get("/preview/{file_path:path}")
+def preview_txt_file(request: Request, file_path: str):
+    full_path = BASE_PATH / file_path
+    parent_path = str(full_path.parent.relative_to(BASE_PATH)) if full_path.parent != BASE_PATH else ""
+
+    if not full_path.exists() or not full_path.is_file() or not full_path.suffix == ".txt":
+        return templates.TemplateResponse("index.html", {
+            "request": request,
+            "files": read_one_folder(full_path.parent),
+            "path": parent_path,
+            "preview_content": "Fichier introuvable ou non autorisé.",
+            "preview_name": file_path
+        })
+
+    content = full_path.read_text(encoding="utf-8", errors="ignore")
+    return templates.TemplateResponse("index.html", {
+        "request": request,
+        "files": read_one_folder(full_path.parent),
+        "path": parent_path,
+        "preview_content": content,
+        "preview_name": full_path.name
+    })
+
 @app.get("/{path:path}")
 def browse(request: Request, path: str = "", sort: str = Query("name")):
     folder_path = BASE_PATH / path

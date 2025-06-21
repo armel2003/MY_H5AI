@@ -7,6 +7,7 @@
     <style>
         ul { list-style: none; padding-left: 0; }
         .file-item { font-family: monospace; margin: 4px 0; }
+        .preview-box { margin-top: 20px; border: 1px solid #ccc; padding: 10px; background: #f9f9f9; white-space: pre-wrap; }
     </style>
 </head>
 <body>
@@ -38,7 +39,11 @@
         <ul>
             {% for file in results %}
                 <li class="file-item">
-                    📄 {{ file.name }}
+                    {% if file.name.endswith('.txt') %}
+                        📄 <a href="/preview/{{ file.path }}">{{ file.name }}</a>
+                    {% else %}
+                        📄 {{ file.name }}
+                    {% endif %}
                     {% if file.size %} - <strong>{{ file.size }}</strong>{% endif %}
                     {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
                 </li>
@@ -56,7 +61,11 @@
             {% if file.is_dir %}
                 📁 <a href="/{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}/</a>
             {% else %}
-                📄 {{ file.name }}
+                {% if file.name.endswith('.txt') %}
+                    📄 <a href="/preview/{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}</a>
+                {% else %}
+                    📄 {{ file.name }}
+                {% endif %}
                 {% if file.size %} - <strong>{{ file.size }}</strong>{% endif %}
                 {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
             {% endif %}
@@ -65,5 +74,13 @@
         <li>Dossier vide.</li>
     {% endfor %}
 </ul>
+
+<!-- {% if preview_content is defined and preview_content %} -->
+    <div class="preview-box">
+        <h2> / {{ preview_name }}</h2>
+        <pre>{{ preview_content }}</pre>
+    </div>
+<!-- {% endif %} -->
+
 </body>
 </html>
