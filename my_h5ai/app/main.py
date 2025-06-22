@@ -14,13 +14,15 @@ BASE_PATH = Path(".")
 
 @app.get("/search")
 def search_file(request: Request, query: str = Query(default=None)):
+    tree = read_folder_recursive(".")
     if not query:
         return templates.TemplateResponse("index.html", {
             "request": request,
             "files": read_one_folder("."),
             "path": "",
             "query": "",
-            "results": []
+            "results": [],
+            "tree": tree
         })
 
     all_files = read_folder_recursive(".")
@@ -30,13 +32,16 @@ def search_file(request: Request, query: str = Query(default=None)):
         "files": read_one_folder("."),
         "query": query,
         "results": results,
-        "path": ""
+        "path": "",
+        "tree": tree
     })
+
 
 @app.get("/preview/{file_path:path}")
 def preview_txt_file(request: Request, file_path: str):
     full_path = BASE_PATH / file_path
     parent_path = str(full_path.parent.relative_to(BASE_PATH)) if full_path.parent != BASE_PATH else ""
+    tree = read_folder_recursive(".")
 
     if not full_path.exists() or not full_path.is_file() or not full_path.suffix == ".txt":
         return templates.TemplateResponse("index.html", {
@@ -44,7 +49,8 @@ def preview_txt_file(request: Request, file_path: str):
             "files": read_one_folder(full_path.parent),
             "path": parent_path,
             "preview_content": "Fichier introuvable ou non autorisé.",
-            "preview_name": file_path
+            "preview_name": file_path,
+            "tree": tree
         })
 
     content = full_path.read_text(encoding="utf-8", errors="ignore")
@@ -53,13 +59,16 @@ def preview_txt_file(request: Request, file_path: str):
         "files": read_one_folder(full_path.parent),
         "path": parent_path,
         "preview_content": content,
-        "preview_name": full_path.name
+        "preview_name": full_path.name,
+        "tree": tree
     })
+
 
 @app.get("/{path:path}")
 def browse(request: Request, path: str = "", sort: str = Query("name")):
     folder_path = BASE_PATH / path
     files = read_one_folder(folder_path)
+    tree = read_folder_recursive(".")
 
     if sort == "name":
         files.sort(key=lambda x: x["name"].lower())
@@ -80,15 +89,6 @@ def browse(request: Request, path: str = "", sort: str = Query("name")):
         "request": request,
         "files": files,
         "path": path,
-        "sort": sort
-    })
-
-@app.get("/tree/{path:path}")
-def browse_tree(request: Request, path: str = ""):
-    folder_path = BASE_PATH / path
-    tree = read_folder_recursive(folder_path)
-    return templates.TemplateResponse("tree.html", {
-        "request": request,
-        "tree": tree,
-        "path": path
+        "sort": sort,
+        "tree": tree
     })

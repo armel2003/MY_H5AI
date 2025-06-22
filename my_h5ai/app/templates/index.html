@@ -3,20 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <title>Explorateur de fichiers</title>
-    <!-- <link rel="stylesheet" href="/static/style.css"> -->
+    <link rel="stylesheet" href="/static/css/style.css">
     <style>
         ul { list-style: none; padding-left: 0; }
         .file-item { font-family: monospace; margin: 4px 0; }
-        .preview-box { margin-top: 20px; border: 1px solid #ccc; padding: 10px; background: #f9f9f9; white-space: pre-wrap; }
+        .preview-box { margin-top: 20px; border: 1px solid #ccc; padding: 10px; background: #454141; white-space: pre-wrap; }
     </style>
 </head>
 <body>
-<div style="margin-bottom: 1em;">
-    <button onclick="window.history.back()">⬅ Retour</button>
-    <button onclick="window.history.forward()">Avancer ➡</button>
-</div>
-
-<h1>Contenu du dossier : {{ path or '/' }}</h1>
+    
+    <h1>Contenu du dossier : {{ path or '/' }}</h1>
+    
+    <div style="margin-bottom: 1em;">
+        <button onclick="window.history.back()">⬅ Retour</button>
+        <button onclick="window.history.forward()">Avancer ➡</button>
+    </div>
 
 <form method="get" action="/search">
     <input type="text" name="query" placeholder="Rechercher un fichier" required>

@@ -80,4 +80,19 @@ def read_folder_recursive(path: str, root: str = "", level: int = 0) -> list[dic
     return result
 
 
-
+def filter_tree_visible(tree: list[dict], current_path: str) -> list[dict]:
+    """
+    Affiche uniquement :
+    - les dossiers menant au `current_path`
+    - les sous-dossiers immédiats de `current_path`
+    """
+    visible = []
+    for item in tree:
+        if (
+            current_path == item["path"]
+            or current_path.startswith(item["path"] + "/")
+            or item["path"].startswith(current_path + "/")
+            or item["path"] == ""
+        ):
+            visible.append(item)
+    return visible
