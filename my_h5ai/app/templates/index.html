@@ -3,33 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <title>Explorateur de fichiers</title>
-    <link rel="stylesheet" href="/static/style.css">
-    <style>
-        ul { list-style: none; padding-left: 0; }
-        .file-item { font-family: monospace; margin: 4px 0; }
-    </style>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" type="image/png" href="/static/img/favicon.png">
 </head>
 <body>
-<div style="margin-bottom: 1em;">
-    <button onclick="window.history.back()">⬅ Retour</button>
-    <button onclick="window.history.forward()">Avancer ➡</button>
-</div>
     <h1>Contenu du dossier : {{ path or '/' }}</h1>
- 
+    <p><strong>Chemin complet :</strong> {{ pwd_path }}</p>
+
+    <div style="margin-bottom: 1em; display: flex; gap: 10px;">
+        <button onclick="window.history.back()">⬅ Retour</button>
+        <button onclick="window.history.forward()">Avancer ➡</button>
+    </div>
+
     <form method="get" action="/search">
         <input type="text" name="query" placeholder="Rechercher un fichier" required>
         <button type="submit">🔍</button>
     </form>
- 
-    {% if query is defined %}
+
+    <form method="get" action="">
+        <label for="sort">Trier par :</label>
+        <select name="sort" id="sort" onchange="this.form.submit()">
+            <option value="name" {% if sort == 'name' %}selected{% endif %}>Nom</option>
+            <option value="size" {% if sort == 'size' %}selected{% endif %}>Taille</option>
+            <option value="date" {% if sort == 'date' %}selected{% endif %}>Date de modification</option>
+        </select>
+    </form>
+
+    {% if query is defined and query %}
         <h2>Résultats de recherche pour "{{ query }}" :</h2>
         {% if results %}
             <ul>
                 {% for file in results %}
                     <li class="file-item">
-                        📄 {{ file.name }}
-                        {% if file.size %} - <strong>{{ file.size }}</strong>{% endif %}
-                        {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
+                        {% if file.name.endswith('.html') %}
+                            🌐{{ file.name }}
+                        {% elif file.type == 'text' %}
+                            📄 <a href="/preview/{{ file.path }}">{{ file.name }}</a>
+                        {% elif file.type == 'image' %}
+                            📷 {{ file.name }}
+                        {% else %}
+                            🗋 {{ file.name }}
+                        {% endif %}
+                        <span class="details">
+                            {% if file.size %}{{ file.size }}{% endif %}
+                            {% if file.modified %} - {{ file.modified }}{% endif %}
+                        </span>
                     </li>
                 {% endfor %}
             </ul>
@@ -37,25 +55,40 @@
             <p>Aucun fichier trouvé pour "{{ query }}".</p>
         {% endif %}
     {% endif %}
- 
-    <p><a href="/tree/{{ path }}">Voir l'arborescence complète du dossier</a></p>
- 
+
     <ul>
         {% for file in files %}
             <li class="file-item">
-                {% if file.is_dir %}
+                {% if file.name == '..' %}
+                    ⬆ <a href="/{{ path.rsplit('/', 1)[0] }}">.. (Retour)</a>
+                {% elif file.is_dir %}
                     📁 <a href="/{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}/</a>
                 {% else %}
-                    📄 {{ file.name }}
-                    {% if file.size %} - <strong>{{ file.size }}</strong>{% endif %}
-                    {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
+                    {% if file.name.endswith('.html') %}
+                        🌐 {{ file.name }}
+                    {% elif file.type == 'text' %}
+                        📄 <a href="/preview/{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}</a>
+                    {% elif file.type == 'image' %}
+                        📷 {{ file.name }}
+                    {% else %}
+                        🗋 {{ file.name }}
+                    {% endif %}
                 {% endif %}
+                <span class="details">
+                    {% if file.size %}{{ file.size }}{% endif %}
+                    {% if file.modified %} - {{ file.modified }}{% endif %}
+                </span>
             </li>
         {% else %}
             <li>Dossier vide.</li>
         {% endfor %}
     </ul>
+
+    {% if preview_content is defined and preview_content %}
+        <div class="preview-box">
+            <h2> / {{ preview_name }}</h2>
+            <pre>{{ preview_content }}</pre>
+        </div>
+    {% endif %}
 </body>
 </html>
- 
- 
