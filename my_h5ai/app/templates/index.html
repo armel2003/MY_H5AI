@@ -4,9 +4,11 @@
     <meta charset="UTF-8">
     <title>Explorateur de fichiers</title>
     <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="icon" type="image/png" href="/static/img/favicon.png">
 </head>
 <body>
     <h1>Contenu du dossier : {{ path or '/' }}</h1>
+    <p><strong>Chemin complet :</strong> {{ pwd_path }}</p>
 
     <div style="margin-bottom: 1em; display: flex; gap: 10px;">
         <button onclick="window.history.back()">⬅ Retour</button>
@@ -33,7 +35,9 @@
             <ul>
                 {% for file in results %}
                     <li class="file-item">
-                        {% if file.type == 'text' %}
+                        {% if file.name.endswith('.html') %}
+                            🌐{{ file.name }}
+                        {% elif file.type == 'text' %}
                             📄 <a href="/preview/{{ file.path }}">{{ file.name }}</a>
                         {% elif file.type == 'image' %}
                             📷 {{ file.name }}
@@ -60,7 +64,9 @@
                 {% elif file.is_dir %}
                     📁 <a href="/{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}/</a>
                 {% else %}
-                    {% if file.type == 'text' %}
+                    {% if file.name.endswith('.html') %}
+                        🌐 {{ file.name }}
+                    {% elif file.type == 'text' %}
                         📄 <a href="/preview/{{ path ~ '/' if path else '' }}{{ file.name }}">{{ file.name }}</a>
                     {% elif file.type == 'image' %}
                         📷 {{ file.name }}
