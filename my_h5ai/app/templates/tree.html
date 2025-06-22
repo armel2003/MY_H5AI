@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -12,6 +11,11 @@
             white-space: pre;
             margin: 2px 0;
         }
+        .details {
+            font-size: 0.85em;
+            color: #aaa;
+            margin-left: 20px;
+        }
     </style>
 </head>
 <body>
@@ -24,8 +28,10 @@
                     <a href="/{{ item.path }}">📁 {{ item.name }}/</a>
                 {% else %}
                     📄 {{ item.name }}
-                    {% if item.size %} - <strong>{{ item.size }}</strong>{% endif %}
-                    {% if file.modified %} - <em>{{ file.modified }}</em>{% endif %}
+                    <span class="details">
+                        {% if item.size %}{{ item.size }}{% endif %}
+                        {% if item.modified %} - {{ item.modified }}{% endif %}
+                    </span>
                 {% endif %}
             </li>
         {% endfor %}

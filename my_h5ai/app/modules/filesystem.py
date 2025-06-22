@@ -2,7 +2,7 @@ from pathlib import Path
 from datetime import datetime
 from elasticsearch import Elasticsearch
 
-es = Elasticsearch("http://localhost:8000") 
+es = Elasticsearch("http://localhost:8000")
 
 def search_by_name(index: str, name: str):
     query = {
@@ -15,9 +15,17 @@ def search_by_name(index: str, name: str):
     response = es.search(index=index, body=query)
     return response["hits"]["hits"]
 
+def get_file_type(entry: Path) -> str:
+    if entry.is_dir():
+        return "dir"
+    elif entry.suffix in ['.png', '.jpg', '.jpeg', '.gif']:
+        return "image"
+    elif entry.suffix in ['.txt', '.md', '.log']:
+        return "text"
+    else:
+        return "other"
 
 def format_size(size_bytes: int) -> str:
-    """Formate la taille en Ko, Mo, etc."""
     if size_bytes < 1024:
         return f"{size_bytes} B"
     elif size_bytes < 1024**2:
@@ -28,7 +36,6 @@ def format_size(size_bytes: int) -> str:
         return f"{size_bytes / 1024**3:.1f} GB"
 
 def format_date(timestamp: float) -> str:
-    """Formate un timestamp en date lisible."""
     return datetime.fromtimestamp(timestamp).strftime("%Y-%m-%d %H:%M:%S")
 
 def read_one_folder(path: str) -> list[dict]:
@@ -44,14 +51,13 @@ def read_one_folder(path: str) -> list[dict]:
             "name": entry.name,
             "is_dir": entry.is_dir(),
             "size": format_size(size),
-            "modified": modified
+            "modified": modified,
+            "type": get_file_type(entry),
+            "ext": entry.suffix.lstrip(".")
         })
     return contents
 
 def read_folder_recursive(path: str, root: str = "", level: int = 0) -> list[dict]:
-    """
-    Retourne l'arborescence complète à partir de `path`, avec le niveau de profondeur.
-    """
     result = []
     stack = [(Path(path), root, level)]
 
@@ -59,7 +65,7 @@ def read_folder_recursive(path: str, root: str = "", level: int = 0) -> list[dic
         current_dir, relative_path, current_level = stack.pop()
         try:
             for entry in sorted(current_dir.iterdir(), key=lambda x: (not x.is_dir(), x.name.lower())):
-                item_path = relative_path + "/" + entry.name if relative_path else entry.name
+                item_path = str(Path(relative_path) / entry.name).replace("\\", "/")
                 size = entry.stat().st_size if entry.is_file() else 0
                 modified = format_date(entry.stat().st_mtime)
                 info = {
@@ -69,6 +75,8 @@ def read_folder_recursive(path: str, root: str = "", level: int = 0) -> list[dic
                     "level": current_level,
                     "size": format_size(size),
                     "modified": modified,
+                    "type": get_file_type(entry),
+                    "ext": entry.suffix.lstrip(".")
                 }
                 result.append(info)
 
@@ -79,13 +87,7 @@ def read_folder_recursive(path: str, root: str = "", level: int = 0) -> list[dic
 
     return result
 
-
 def filter_tree_visible(tree: list[dict], current_path: str) -> list[dict]:
-    """
-    Affiche uniquement :
-    - les dossiers menant au `current_path`
-    - les sous-dossiers immédiats de `current_path`
-    """
     visible = []
     for item in tree:
         if (
