@@ -70,6 +70,9 @@ def browse(request: Request, path: str = "", sort: str = Query("name")):
     tree = read_folder_recursive(".")
     current_path = folder_path.relative_to(BASE_PATH)
 
+    # Ajout du chemin absolu complet style `pwd`
+    pwd_path = str(folder_path)
+
     # Ajout de l'entrée ".." si on n'est pas à la racine
     if current_path != Path(""):
         files.insert(0, {
@@ -104,5 +107,6 @@ def browse(request: Request, path: str = "", sort: str = Query("name")):
         "files": files,
         "path": str(current_path),
         "sort": sort,
-        "tree": tree
+        "tree": tree,
+        "pwd_path": pwd_path
     })
